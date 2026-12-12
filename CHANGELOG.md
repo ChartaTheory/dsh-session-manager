@@ -1,51 +1,57 @@
-# Änderungen
+# Changelog
+
+_English · [Deutsch](CHANGELOG.de.md)_
 
 ## 0.3.0 — 2026-12-12
 
-### Sprache
-- Oberfläche auf **Deutsch und Englisch**: `DE · EN` in der Werkzeugleiste,
-  Vorgabe aus der Browsersprache, Wahl unter `dsh.sessionManager.lang` gespeichert.
-- Über 250 Texte übersetzt, einschließlich Platzhaltern sowie Datums- und
-  Zahlenformat (`Intl` folgt der gewählten Sprache).
-- Panel und Such-Tab teilen sich die Sprache. Der Tab holt die Tabelle über
-  `GET /i18n.json` und zeichnet bei einem Sprachwechsel neu.
-- Statische Texte aus `index.html` laufen über `data-i18n`-Merkmale und werden
-  beim Umschalten erneut gesetzt.
-- Der Rauchtest prüft, dass jeder benutzte Schlüssel existiert und die
-  Platzhalter in beiden Sprachen gleich heißen.
+### Language
+- Interface available in **German and English**: `DE · EN` in the toolbar, default
+  from the browser language, choice stored under `dsh.sessionManager.lang`.
+- More than 250 strings translated, including placeholders as well as date and
+  number formatting (`Intl` follows the selected language).
+- Panel and search tab share the language. The tab fetches the table via
+  `GET /i18n.json` and re-renders when the language changes.
+- Static text in `index.html` uses `data-i18n` attributes and is re-applied on
+  every switch.
+- The smoke test verifies that every used key exists and that the placeholders
+  match in both languages.
 
 
 ## 0.2.0 — 2026-12-12
 
-### Suche
-- Volltextsuche liest die Session-Logs **lokal** (`zstd -dc` + JSON-Parse) statt über
-  den App-Dienst: 15–250 ms statt Sekunden, kein Validieren des ganzen Verlaufs.
-- Warmlauf: 4 s nach dem Start werden die 40 zuletzt benutzten Sessions in den
-  Speicher gelesen (abschaltbar mit `DSH_SESSION_MANAGER_WARMUP=0`).
-- Treffer je Session von 8 auf 200, gesamt auf 1000 erhöht.
-- Anzeige der Quelle je Suche: „von Platte", „aus dem Cache", „über die App".
+### Search
+- Full-text search reads the session logs **locally** (`zstd -dc` + JSON parse)
+  instead of via the app service: 15–250 ms instead of seconds, without
+  validating the entire transcript.
+- Warm-up: 4 s after start, the 40 most recently used sessions are read into
+  memory (can be disabled with `DSH_SESSION_MANAGER_WARMUP=0`).
+- Hits per session raised from 8 to 200, total to 1000.
+- Shows the source of each search: "from disk", "from cache", "via the app".
 
-### Verlauf
-- Verlauf seitenweise mit **einem Klick** vollständig ladbar (`GET /transcript`).
-- Sprung an jede Stelle der Session, auch weit außerhalb der geladenen Seiten.
-- Chronik-Darstellung: Zeitstempel in fester Spalte links, Trennlinien statt Karten.
-- „Nur Unterhaltung" auch im Such-Tab, mit dem Panel geteilt.
-- Scrollposition bleibt beim 60-Sekunden-Refresh erhalten.
+### Transcript
+- The transcript can be loaded completely page by page with **one click**
+  (`GET /transcript`).
+- Jump to any position in the session, even far outside the loaded pages.
+- Chronicle layout: timestamp in a fixed column on the left, separators instead
+  of cards.
+- "Conversation only" also in the search tab, shared with the panel.
+- Scroll position survives the 60-second refresh.
 
-### Lesefenster (rechte Seitenleiste)
-- Treffer öffnet 40 Nachrichten davor und danach, Suchwort markiert.
-- „‹ zurück" / „vor ›" blättert je 40 Nachrichten durch den Verlauf.
-- „Session öffnen" wechselt ins Hauptfenster (Aufruf um einen Tick verzögert,
-  sonst verschluckt die App ihn im Klick-Handler der Session-Ansicht).
+### Reading window (right sidebar)
+- A hit opens 40 messages before and after it, with the search term highlighted.
+- "‹ back" / "next ›" page through the transcript in steps of 40 messages.
+- "Open session" switches to the main window (the call is delayed by one tick,
+  otherwise the app swallows it in the click handler of the session view).
 
 ### Export
-- Exporte enthalten die **vollen** Texte (vorher 4000/3000/600 Zeichen gekürzt).
-- Gefilterter Export ohne leere Assistenten-Blöcke und ohne Werkzeug-Stichlisten.
+- Exports contain the **full** texts (previously truncated to 4000/3000/600
+  characters).
+- Filtered export without empty assistant blocks and without tool bullet lists.
 
-### Behoben
-- Fehlalarm „Container #turn-list fehlt" bei Sessions ohne Runden.
-- Leere Verläufe werden protokolliert (`session-leer`).
+### Fixed
+- False alarm "container #turn-list missing" for sessions without turns.
+- Empty transcripts are logged (`session-leer`).
 
 ## 0.1.0
-Erste Fassung: Liste, Filter, Tags, Pinnen, Archivieren, Umbenennen, Löschen,
-Kontextlast, Verdichtungsmarke, Briefing.
+First version: list, filters, tags, pinning, archiving, renaming, deleting,
+context load, compaction marker, briefing.
