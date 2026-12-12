@@ -1,20 +1,22 @@
-# Sessions-Plugin
+# Session Plugin
 
-_Technischer Name: `dsh-session-manager` — Client- und Host-Teil eines Harness-Plugins._
+_English · [Deutsch](README.de.md)_
 
-Sitzungsverwaltung für DeepSeek Harness. Ein Icon in der Seitenleiste öffnet ein
-eigenes Panel: alle Sessions durchsuchen, filtern, taggen, umbenennen, pinnen,
-archivieren, lesen, exportieren. Zusätzlich liegt eine **Sitzungssuche** als Tab
-in der rechten Seitenleiste des Chatfensters.
+_Technical name: `dsh-session-manager` — client and host part of a harness plugin._
 
-## Voraussetzungen
+Session management for DeepSeek Harness. An icon in the sidebar opens a separate
+panel: search, filter, tag, rename, pin, archive, read and export all sessions.
+In addition, a **session search** is available as a tab in the right sidebar of
+the chat window. The user interface is currently German.
 
-- **DeepSeek Harness** (dsh) mit Profil `desktop`; das Plugin besteht aus Host-
-  und Client-Teil und wird über `package.json` → `dsh.bundle.patch` eingebunden.
-- **Node.js ≥ 20** (nur für die Tests nötig).
-- **`zstd`** (Kommandozeile) für die lokale Volltextsuche. Fehlt es, sucht das
-  Plugin über den App-Dienst `sessionQuery` — langsamer, aber funktionsfähig.
-- Linux; die Pfade folgen `$DSH_HOME` (Standard: `~/.dsh`).
+## Prerequisites
+
+- **DeepSeek Harness** (dsh) with the profile `desktop`; the plugin consists of a
+  host part and a client part and is included via `package.json` → `dsh.bundle.patch`.
+- **Node.js ≥ 20** (only needed for the tests).
+- **`zstd`** (command line) for the local full-text search. If it is missing, the
+  plugin searches via the app service `sessionQuery` — slower, but functional.
+- Linux; the paths follow `$DSH_HOME` (default: `~/.dsh`).
 
 ## Installation
 
@@ -23,7 +25,7 @@ git clone https://github.com/ChartaTheory/dsh-session-manager.git \
   ~/.dsh/plugins/dsh-session-manager
 ```
 
-Danach das Plugin im Profil eintragen (Beispiel `~/.dsh/profiles/desktop/cordis.patch.yml`):
+Then add the plugin to the profile (example `~/.dsh/profiles/desktop/cordis.patch.yml`):
 
 ```yaml
 - insert:
@@ -31,9 +33,8 @@ Danach das Plugin im Profil eintragen (Beispiel `~/.dsh/profiles/desktop/cordis.
       name: dsh-session-manager
 ```
 
-Anschließend Harness neu starten. Der Client-Teil lädt beim Öffnen des Panels
-automatisch nach; Änderungen an `lib/index.js` oder `lib/sessions.js` brauchen
-einen Neustart.
+Then restart the harness. The client part reloads automatically when the panel is
+opened; changes to `lib/index.js` or `lib/sessions.js` require a restart.
 
 ## Tests
 
@@ -42,302 +43,307 @@ node test/smoke.mjs && node test/client-smoke.mjs \
   && node test/apply-smoke.mjs && node test/delete-smoke.mjs
 ```
 
-Alle Tests bauen ihre Fixtures selbst in einem Temp-Verzeichnis und brauchen
-**keine** echten Sessions. `delete-smoke.mjs` löscht ausschließlich dort.
+All tests build their fixtures themselves in a temporary directory and need **no**
+real sessions. `delete-smoke.mjs` deletes only there.
 
-## Funktionen
+## Features
 
-### Liste
+### List
 
-- **Liste** aller Sessions mit Titel, Projekt, letzter Aktivität, Tokens und Runden.
-- **Suche** über Titel, Tags, Notizen und Projekt – sofort beim Tippen.
-- **Volltextsuche** im Inhalt der Sessions (opt-in) mit Trefferzahl pro Session
-  und Sortierung nach Treffern. **Lokal gelesen**: `lib/log-source.js` entpackt
-  das Log per `zstd -dc` und hält es im Speicher (Cache über mtime und Größe),
-  gesucht wird dann in Node. Kein Umweg über die App, kein Validieren des ganzen
-  Verlaufs pro Anfrage. Gemessen: 560 ms kalt für eine 11-MB-Session, danach 0 ms;
-  eine Suche braucht 20–50 ms. Fehlt `zstd` oder die Datei, fällt die Suche auf
-  `sessionQuery.filterEvents` zurück.
-- **Warmlauf**: 4 s nach dem Start liest der Host im Hintergrund die 40 zuletzt
-  benutzten Sessions ein (120 ms Pause dazwischen, Obergrenze 200 MB Klartext;
-  gemessen 109 MB für 40 Sessions, ~1,9 s Rechenzeit). Damit ist die erste Suche
-  über „alle Sessions" sofort schnell. Abschaltbar mit
-  `DSH_SESSION_MANAGER_WARMUP=0`; Fortschritt als `warmup: start/fertig` im Probelog.
-- **Filter** nach Status (aktiv, gepinnt, archiviert, offen, mit Ziel, mit Tag),
-  Zeitraum, Projekt und Tag.
-- **KOMPR-Marke** an Sessions, deren Kontext schon verdichtet wurde; der Tooltip
-  nennt Runde, Zahl der ersetzten Runden und Größe der Zusammenfassung.
-- **Tags und Notizen** pro Session, frei vergebbar, inklusive Mehrfachbearbeitung.
-- **Pinnen / Archivieren** über die offizielle Workspace-Registry.
-- **Umbenennen** über den Titel-Dienst (live) bzw. ein Schreib-Handle (kalt).
+- **List** of all sessions with title, project, last activity, tokens and turns.
+- **Search** across title, tags, notes and project — immediately while typing.
+- **Full-text search** in the content of the sessions (opt-in) with a hit count
+  per session and sorting by hits. **Read locally**: `lib/log-source.js` unpacks
+  the log with `zstd -dc` and keeps it in memory (cache keyed by mtime and size);
+  the search then runs in Node. No detour through the app, no validation of the
+  entire transcript per request. Measured: 560 ms cold for an 11 MB session,
+  afterwards 0 ms; one search takes 20–50 ms. If `zstd` or the file is missing,
+  the search falls back to `sessionQuery.filterEvents`.
+- **Warm-up**: 4 s after start the host reads the 40 most recently used sessions
+  in the background (120 ms pause in between, cap 200 MB of plain text; measured
+  109 MB for 40 sessions, ~1.9 s of compute time). This makes the first search
+  across "all sessions" fast right away. Can be switched off with
+  `DSH_SESSION_MANAGER_WARMUP=0`; progress appears as `warmup: start/fertig` in
+  the probe log.
+- **Filters** by status (active, pinned, archived, open, with goal, with tag),
+  time range, project and tag.
+- **KOMPR marker** on sessions whose context has already been compacted; the
+  tooltip names the turn, the number of turns replaced by it and the size of the
+  summary.
+- **Tags and notes** per session, freely assignable, including bulk editing.
+- **Pinning / archiving** via the official workspace registry.
+- **Renaming** via the title service (live) or a write handle (cold).
 
-### Detailansicht (Drawer)
+### Detail view (drawer)
 
-Der Drawer fährt von rechts herein, wenn eine Zeile angeklickt wird. Seine Breite
-lässt sich am **linken Rand ziehen** (360 px bis 92 % der Fensterbreite) und wird
-in `localStorage` gemerkt. Beim automatischen Refresh (60 s) wird der Drawer neu
-aufgebaut; die **Scrollposition bleibt** dabei erhalten — außer die Session wechselt.
-Dasselbe gilt für die Trefferliste der Volltextsuche: Sie wird beim Weiterschalten
-neu gebaut, behält aber ihre Position und holt die aktive Zeile ins Bild.
+The drawer slides in from the right when a row is clicked. Its width can be
+**dragged at the left edge** (360 px up to 92 % of the window width) and is
+remembered in `localStorage`. On the automatic refresh (60 s) the drawer is
+rebuilt; the **scroll position is preserved** in the process — unless the session
+changes. The same applies to the hit list of the full-text search: it is rebuilt
+when paging further, but keeps its position and brings the active row into view.
 
-- **Metadaten**: Projekt, Pfad, ID, Zeiten, Runden/Schritte, Tokens, Loggröße,
-  Modell, Preset, Zustand.
-- **Kontext**: belegte Token gegen das Kontextfenster, in Prozent. Quelle sind
-  `contextPressure` und `contextBreakdown` der Projektion.
-- **Verdichtung**: Turn des letzten Schnitts, Zahl der dadurch ersetzten Runden,
-  Größe der Zusammenfassung; im Tooltip der Anfang der Zusammenfassung.
-- **Rundenverzeichnis**: Liste aller Runden mit Filterfeld. Treffer werden gelb
-  markiert – im Prompt, in der Rundennummer, oder als zweite Zeile
-  „↳ Antwort: …", wenn das Wort nur in der Antwort steckt. Ein Klick springt zur
-  Runde; liegt sie außerhalb des geladenen Verlaufs, wird das Fenster über
-  `/around` nachgeladen und eingerahmt über dem Verlauf angezeigt.
-- **Im Verlauf suchen**: Volltextsuche über *alle* Nachrichten der Session —
-  eigene Fragen, Antworten und Werkzeugausgaben. Trefferliste mit Runde, Herkunft
-  und Ausschnitt um die Fundstelle; „‹ vorheriger / nächster ›" blättert durch,
-  ein Klick lädt das Fenster über `/around` und markiert das Suchwort.
-- **Verlauf seitenweise mit einem Klick**: Der Drawer lädt 240 Nachrichten und
-  bietet „Restliche N Nachrichten laden (240 von 4123)" am Kopf. Ein Klick holt
-  den gesamten Rest — intern in Seiten zu 1000, gesammelt und erst am Ende
-  gerendert, damit nur ein Neuaufbau stattfindet. Die Seiten
-  kommen aus `GET /transcript` und werden aus dem lokalen Log gebaut; ein Sprung
-  über das Rundenverzeichnis oder die Volltextsuche lädt die passende Seite nach,
-  statt „außerhalb des geladenen Verlaufs" zu melden.
-- **Verlauf als Chronik**, bei mehr als 240 Nachrichten mit Hinweis
-  „Hier stehen nur die letzten 240 Nachrichten. Für den vollen Verlauf bitte
-  exportieren" — die Exporte enthalten alles: Zeitstempel in einer schmalen Spalte links (heute nur
-  Uhrzeit, sonst Tag und Uhrzeit), Inhalt rechts, Trennlinien statt Karten. Nur
-  die Beschriftung der Nutzerbeiträge ist blau — der farbige Randbalken entfällt.
-  Nachgeladene Fundstellen (`/around`) behalten ihre Kartenform.
-- **Verlauf**: reine Werkzeug-Runden werden zu **einer Zeile gebündelt**
-  („6 Werkzeugaufrufe · bash, read") statt einer Karte pro Aufruf — sechs Karten
-  mit „(keine Textausgabe)" waren der häufigste Grund für den unruhigen Eindruck.
-- **Umschalter „Nur Unterhaltung"**: blendet Systemkontext,
-  Skill-Katalog, Arbeitsanweisungen und Werkzeugausgaben aus, sodass nur deine
-  Anfragen und die Antworten bleiben; werkzeug-only-Runden entfallen dabei ganz. Die Wahl wird in `localStorage` gemerkt und
-  gilt auch für die HTML-Lesefassung (`/read?clean=1`) und den
-  Markdown-Export (`/export?format=md&clean=1`).
-- **Treffer im Inhalt**, **Tags**, **Notiz**.
-- **Öffnen**: übernimmt die Session ins Hauptfenster (`postMessage` → Client ruft
-  `uiWorkspace.openSession`). Springt ans Ende der Session – die öffentliche API
-  kennt keinen Positionsparameter.
-- **Export ohne Ballast**: Nachrichten ohne Text und die Stichliste der
-  Werkzeuge entfallen — im gefilterten Export zusätzlich alle Werkzeugausgaben.
-  Werkzeug-Runden erscheinen nicht mehr als „(keine Textausgabe)".
-- **Export**: Markdown, JSONL und **HTML-Lesefassung für den Browser**
-  (`/read`). Die Lesefassung umgeht die abgefangene Browser-Suche des
-  Dokument-Viewers: Datei herunterladen, im Browser öffnen, dort `Strg+F`.
-- **Briefing** (`/briefing`): Rohmaterial für eine neue Unterhaltung als
-  Markdown-Download. Inhalt: Session, Zeitraum, Rundenzahl, Verdichtungen, eine
-  **Umfangsangabe** („Runden 468–507 von 507"), eine Stichwortliste der **früheren
-  Runden (jede zehnte)** und die letzten 40 Anfragen mit Rundennummer
-  **und je einer gekürzten Antwortzeile**
-  (ohne sie musste das Modell Entscheidungen aus Dateien rekonstruieren), offene
-  ToDos aus der Projektion, **alle aktiven Erinnerungen** aus
-  `storages/schedule.json` samt Geltungsbereich („diese Session", „andere
-  Session …", „global") und die **zehn häufigsten in Werkzeugaufrufen erwähnten
-  Pfade** (als Heuristik gekennzeichnet). Gekürzte Texte tragen `[gekürzt]`,
-  damit sie nicht als abgebrochene Runde missverstanden werden. Dazu ein **Auftrag an das Modell** (worum ging es zuletzt,
-  welche Entscheidungen, was ist offen — mit der Anweisung nachzufragen, wo das
-  Material nicht reicht). Der ToDo-Abschnitt behauptet bewusst keine
-  Vollständigkeit: „in der Projektion keine offenen ToDos" heißt nicht „keine".
-  Der Auftrag enthält zusätzlich den Hinweis, dass Statusangaben aus Projektionen
-  veraltet sein können und gegengeprüft werden müssen.
-  Bewusst Rohmaterial:
-  Die Verdichtung zu Prosa macht das Modell in der neuen Session. Der Dateiname
-  enthält den Session-Titel und das Datum (`briefing — <Titel> — <JJJJ-MM-TT>.md`),
-  damit sich mehrere Briefings unterscheiden lassen.
+- **Metadata**: project, path, ID, times, turns/steps, tokens, log size, model,
+  preset, state.
+- **Context**: used tokens against the context window, in percent. The source is
+  `contextPressure` and `contextBreakdown` of the projection.
+- **Compaction**: turn of the last cut, the number of turns it replaced, the size
+  of the summary; in the tooltip the beginning of the summary.
+- **Turn index**: list of all turns with a filter field. Matches are marked in
+  yellow — in the prompt, in the turn number, or as a second line
+  "↳ Antwort: …" when the word appears only in the answer. A click jumps to the
+  turn; if it lies outside the loaded transcript, the window is reloaded via
+  `/around` and shown framed above the transcript.
+- **Search in the transcript**: full-text search across *all* messages of the
+  session — your own questions, the answers and tool output. Hit list with turn,
+  origin and a snippet around the find; "‹ vorheriger / nächster ›" pages
+  through, a click loads the window via `/around` and marks the search word.
+- **Transcript page by page with one click**: the drawer loads 240 messages and
+  offers "Restliche N Nachrichten laden (240 von 4123)" at the top. One click
+  fetches the entire remainder — internally in pages of 1000, collected and
+  rendered only at the end, so that only one rebuild takes place. The pages come
+  from `GET /transcript` and are built from the local log; a jump via the turn
+  index or the full-text search loads the matching page instead of reporting
+  "außerhalb des geladenen Verlaufs".
+- **Transcript as a chronicle**, with more than 240 messages plus the note
+  "Hier stehen nur die letzten 240 Nachrichten. Für den vollen Verlauf bitte
+  exportieren" — the exports contain everything: timestamps in a narrow column on
+  the left (today only the time, otherwise date and time), content on the right,
+  separators instead of cards. Only the label of the user contributions is blue —
+  the coloured side bar is dropped. Reloaded finds (`/around`) keep their card
+  form.
+- **Transcript**: pure tool turns are **bundled into one row**
+  ("6 Werkzeugaufrufe · bash, read") instead of one card per call — six cards
+  with "(keine Textausgabe)" were the most frequent reason for the restless
+  impression.
+- **Toggle "Nur Unterhaltung"**: hides system context, skill catalog, working
+  instructions and tool output, so that only your requests and the answers remain;
+  tool-only turns are dropped entirely. The choice is remembered in
+  `localStorage` and also applies to the HTML reading version (`/read?clean=1`)
+  and the Markdown export (`/export?format=md&clean=1`).
+- **Hits in the content**, **tags**, **note**.
+- **Open**: takes the session over into the main window (`postMessage` → the
+  client calls `uiWorkspace.openSession`). Jumps to the end of the session — the
+  public API knows no position parameter.
+- **Export without ballast**: messages without text and the bullet list of the
+  tools are dropped — in the filtered export additionally all tool output. Tool
+  turns no longer appear as "(keine Textausgabe)".
+- **Export**: Markdown, JSONL and an **HTML reading version for the browser**
+  (`/read`). The reading version bypasses the intercepted browser search of the
+  document viewer: download the file, open it in the browser, press `Strg+F`
+  there.
+- **Briefing** (`/briefing`): raw material for a new conversation as a Markdown
+  download. Content: session, period, number of turns, compactions, a **scope
+  statement** ("Runden 468–507 von 507"), a keyword list of the **earlier turns
+  (every tenth)** and the last 40 requests with turn number **and one truncated
+  answer line each** (without them the model had to reconstruct decisions from
+  files), open ToDos from the projection, **all active reminders** from
+  `storages/schedule.json` including their scope ("diese Session", "andere
+  Session …", "global") and the **ten most frequent paths mentioned in tool
+  calls** (marked as a heuristic). Truncated texts carry `[gekürzt]` so that they
+  are not mistaken for an aborted turn. In addition an **instruction to the
+  model** (what was it about last, which decisions, what is open — with the
+  instruction to ask where the material is not sufficient). The ToDo section
+  deliberately does not claim completeness: "in der Projektion keine offenen
+  ToDos" does not mean "none". The instruction additionally contains the hint
+  that status statements from projections can be outdated and have to be
+  cross-checked.
+  Deliberately raw material:
+  the compaction into prose is done by the model in the new session. The file
+  name contains the session title and the date (`briefing — <title> — <YYYY-MM-DD>.md`)
+  so that several briefings can be told apart.
 
-### Sitzungssuche in der rechten Seitenleiste
+### Session search in the right sidebar
 
-Ein Tab-Typ `session-manager-search`, erreichbar über die **Guide-Karte
-„Sitzungssuche"**, wenn die rechte Leiste leer ist.
+A tab type `session-manager-search`, reachable via the **guide card
+"Sitzungssuche"** when the right sidebar is empty.
 
-- Umschalter **„diese Session" / „alle Sessions"**; Standard ist die aktuelle.
-- Treffer mit Session-Titel, Sequenz und Ausschnitt **um die Fundstelle**, das
-  Suchwort farblich hervorgehoben.
-- Ganze-Wort-Treffer stehen vor Teiltreffern; identische Ausschnitte werden
-  zusammengefasst.
-- **„Session öffnen"** im Lesefenster wechselt ins Hauptfenster. Der Aufruf muss
-  um einen Tick verzögert laufen (`setTimeout(…, 0)`): aus dem Klick-Handler der
-  Session-Ansicht heraus läuft `uiWorkspace.openSession()` fehlerfrei durch, hat
-  aber keine Wirkung. Aus dem Panel heraus wirkt er auch ohne Verzögerung.
-- **„Nur Unterhaltung"** blendet Werkzeugausgaben und injizierte Blöcke aus —
-  in der Trefferliste und im Lesefenster. Dieselbe Einstellung wie im
-  Sessions-Panel (gemeinsamer `localStorage`-Schlüssel).
-- Klick auf einen Treffer öffnet ein **Lesefenster**: 40 Nachrichten davor und
-  danach, Fundstelle hervorgehoben, Suchwort markiert. Mit „‹ zurück" und „vor ›"
-  blättert man je 40 Nachrichten weiter durch den Verlauf — ohne die Session zu
-  verlassen. „Session öffnen" wechselt ins Hauptfenster.
-- Suchzustand überlebt das Neuaufhängen der Leiste (Sessionwechsel, Tab-Dispatch).
+- Toggle **"diese Session" / "alle Sessions"**; the default is the current one.
+- Hits with session title, sequence and a snippet **around the find**, the search
+  word highlighted in colour.
+- Whole-word hits come before partial hits; identical snippets are merged.
+- **"Session öffnen"** in the reading window switches to the main window. The call
+  has to run delayed by one tick (`setTimeout(…, 0)`): from the click handler of
+  the session view, `uiWorkspace.openSession()` runs without error but has no
+  effect. From the panel it works without the delay as well.
+- **"Nur Unterhaltung"** hides tool output and injected blocks — in the hit list
+  and in the reading window. The same setting as in the sessions panel (shared
+  `localStorage` key).
+- A click on a hit opens a **reading window**: 40 messages before and after, the
+  find highlighted, the search word marked. With "‹ zurück" and "vor ›" you page
+  through the transcript by 40 messages each — without leaving the session.
+  "Session öffnen" switches to the main window.
+- The search state survives the re-mounting of the sidebar (session change, tab
+  dispatch).
 
-## Herkunft der Beiträge
+## Origin of the messages
 
-`user/message`-Events tragen ein `source`-Feld. Nur `kind: "user"` ist eine echte
-Eingabe; `runtime-context`, `time-context`, `skill-catalog`, `agent-instructions`,
-`model-selection`, `compact-checkpoint`, `schedule`, `tool-jobs` und
-`user-approval` sind **injizierte Blöcke** bzw. Ereignisse des Harness. Sie werden
-im Verlauf als „Systemkontext", „Zeitkontext", „Skill-Katalog",
-„Arbeitsanweisungen", „Modellwechsel", „Verdichtung", „Erinnerung",
-„Hintergrundjobs" und „Freigabe" beschriftet und gelten **nicht** als Nutzeranfragen — weder im Rundenverzeichnis
-noch im Briefing. Unbekannte Herkünfte werden mit ihrem Rohwert angezeigt, nicht
-als „Nutzer". Vorher erschienen sie als „Nutzer", was
-Anfragen erfand, die niemand gestellt hat.
+`user/message` events carry a `source` field. Only `kind: "user"` is a real input;
+`runtime-context`, `time-context`, `skill-catalog`, `agent-instructions`,
+`model-selection`, `compact-checkpoint`, `schedule`, `tool-jobs` and
+`user-approval` are **injected blocks** or events of the harness. In the
+transcript they are labelled "Systemkontext", "Zeitkontext", "Skill-Katalog",
+"Arbeitsanweisungen", "Modellwechsel", "Verdichtung", "Erinnerung",
+"Hintergrundjobs" and "Freigabe" and do **not** count as user requests — neither
+in the turn index nor in the briefing. Unknown origins are shown with their raw
+value, not as "Nutzer". Before, they appeared as "Nutzer", which invented requests
+that nobody had made.
 
-## Wo die Daten herkommen
+## Where the data comes from
 
-| Quelle | Verwendung |
+| Source | Use |
 |---|---|
-| `$DSH_HOME/sessions/**` (direkt) | Volltextsuche über `lib/log-source.js`, entpackt per `zstd -dc` |
-| `ctx.sessionQuery` | Session-Liste, Event-Logs, Rückfall für die Volltextsuche |
-| `$DSH_HOME/storages/session_projcache` | Titel, Tokens, Zähler, Ziele, `contextPressure`, `contextBreakdown`, `turnOutline` |
-| `$DSH_HOME/sessions/**` | Dateigröße, Änderungszeit, mtime-Schlüssel für Zwischenspeicher |
-| `ctx.workspaceRegistry` | Projekte, Pin- und Archivstatus |
-| `$DSH_HOME/storages/session-manager.json` | eigene Tags und Notizen (Sidecar) |
+| `$DSH_HOME/sessions/**` (directly) | full-text search via `lib/log-source.js`, unpacked with `zstd -dc` |
+| `ctx.sessionQuery` | session list, event logs, fallback for the full-text search |
+| `$DSH_HOME/storages/session_projcache` | title, tokens, counters, goals, `contextPressure`, `contextBreakdown`, `turnOutline` |
+| `$DSH_HOME/sessions/**` | file size, modification time, mtime key for caches |
+| `ctx.workspaceRegistry` | projects, pin and archive status |
+| `$DSH_HOME/storages/session-manager.json` | own tags and notes (sidecar) |
 
-Der Projektions-Cache enthält auch **fremde Einträge** (z. B. `pr-…` vom
-Paper-Reader). Die sind keine Sessions, haben kein Log und lassen sich nicht
-löschen — sie werden weder gelistet noch angenommen; ein Löschversuch auf eine
-solche Kennung meldet das jetzt ausdrücklich, statt still zu verschwinden.
+The projection cache also contains **foreign entries** (e.g. `pr-…` from the
+paper reader). These are no sessions, have no log and cannot be deleted — they are
+neither listed nor accepted; an attempt to delete such an identifier now reports
+this explicitly instead of silently disappearing.
 
-Der Sidecar ist die einzige eigene Datei. Er wird atomar geschrieben
-(Temporärdatei + `rename`) und enthält ausschließlich Tags und Notizen.
+The sidecar is the only file of its own. It is written atomically (temporary file
++ `rename`) and contains exclusively tags and notes.
 
-Zwei Zwischenspeicher im Prozess, beide über die mtime des Session-Logs entwertet:
+Two caches in the process, both invalidated via the mtime of the session log:
 
-- **Verdichtungs-Scan** (`/compactions`) – welche Sessions wurden verdichtet.
-- **Rundenverzeichnis** (`/turns`) – aus dem echten Log gebaut, nicht aus den
-  50/120-Zeichen-Ausschnitten der Projektion. Das ist nötig, weil `turnOutline`
-  nur Mini-Vorschauen speichert und ein Filter darauf praktisch nichts findet.
+- **Compaction scan** (`/compactions`) – which sessions were compacted.
+- **Turn index** (`/turns`) – built from the real log, not from the 50/120
+  character snippets of the projection. This is necessary because `turnOutline`
+  stores only mini previews and a filter on it practically finds nothing.
 
-## Routen
+## Routes
 
-Alles unter `/api/session-manager`:
+Everything under `/api/session-manager`:
 
-| Route | Zweck |
+| Route | Purpose |
 |---|---|
-| `GET /app` | die Oberfläche (HTML/JS/CSS) |
-| `GET /state` | Sessions, Projekte, Tags |
-| `GET /session?id=…` | verdichteter Verlauf (letzte 240 Nachrichten) |
-| `GET /transcript?id=…[&limit=240][&before=seq][&around=seq][&span=60]` | Verlauf seitenweise oder als Fenster um eine Stelle |
-| `GET /turns?id=…` | Rundenverzeichnis aus dem Log, mit mtime-Cache |
-| `GET /find?id=…&q=…` | Volltextsuche über alle Events, bis 200 Treffer |
-| `GET /briefing?id=…` | Briefing-Rohmaterial als Markdown-Download |
-| `GET /around?id=…&seq=…` | sechs Nachrichten um eine Fundstelle, auch außerhalb der letzten 240 |
-| `GET /compactions` | Verdichtungs-Marken für die Liste |
-| `GET /read?id=…[&download=1][&clean=1]` | HTML-Lesefassung; `clean=1` = nur Unterhaltung |
-| `GET /export?id=…&format=md\|jsonl[&clean=1]` | Download; `clean=1` = nur Unterhaltung (nur Markdown) |
-| `POST /probe` | Diagnosezeilen nach `$DSH_HOME/session-manager-probe.log` |
-| `POST /rename`, `/pin`, `/archive`, `/tags`, `/tags/bulk`, `/note`, `/search` | Aktionen |
+| `GET /app` | the interface (HTML/JS/CSS) |
+| `GET /state` | sessions, projects, tags |
+| `GET /session?id=…` | compacted transcript (last 240 messages) |
+| `GET /transcript?id=…[&limit=240][&before=seq][&around=seq][&span=60]` | transcript page by page or as a window around a position |
+| `GET /turns?id=…` | turn index from the log, with mtime cache |
+| `GET /find?id=…&q=…` | full-text search across all events, up to 200 hits |
+| `GET /briefing?id=…` | briefing raw material as a Markdown download |
+| `GET /around?id=…&seq=…` | six messages around a find, also outside the last 240 |
+| `GET /compactions` | compaction markers for the list |
+| `GET /read?id=…[&download=1][&clean=1]` | HTML reading version; `clean=1` = only conversation |
+| `GET /export?id=…&format=md\|jsonl[&clean=1]` | download; `clean=1` = only conversation (Markdown only) |
+| `POST /probe` | diagnostic lines to `$DSH_HOME/session-manager-probe.log` |
+| `POST /rename`, `/pin`, `/archive`, `/tags`, `/tags/bulk`, `/note`, `/search` | actions |
 
-Nur gleich-originige Aufrufe werden beantwortet (Origin-/`Sec-Fetch-Site`-Prüfung);
-der Server lauscht ohnehin nur auf Loopback.
+Only same-origin calls are answered (origin / `Sec-Fetch-Site` check); the server
+anyway listens only on loopback.
 
-**Wichtig für Browser-Zugriffe:** Der Harness-Web-Server verlangt ein
-adressgebundenes Cookie. Ein externer Browser bekommt es nicht und erhält `401`.
-Deshalb liefert `/read` die Lesefassung als **Download** aus, die dann über
-`file://` geöffnet wird.
+**Important for browser access:** the harness web server requires an
+address-bound cookie. An external browser does not get one and receives `401`.
+Therefore `/read` serves the reading version as a **download**, which is then
+opened via `file://`.
 
-## Client-Teil: drei Cordis-Regeln
+## Client part: four Cordis rules
 
-Der Client-Teil ist eine Browser-Erweiterung und läuft im Harness-Fenster. Drei
-Dinge haben dort Zeit gekostet und gelten für jedes Client-Plugin:
+The client part is a browser extension and runs in the harness window. Three
+things have cost time there and apply to every client plugin:
 
-1. **Kein Eigenschaftszugriff auf nicht deklarierte Dienste.** `ctx.sidebarRightTabs`
-   wirft `cannot get property "…" without inject` und kippt damit den Web-Boot —
-   das ganze Programm startet nicht mehr. Optionale Dienste immer über
-   `ctx.get('…')` lesen, späte Dienste über `ctx.inject(['…'], (child) => …)`
-   abwarten.
-2. **Ein Tab-Typ braucht einen Einstieg.** `sidebarRightTabs.register({ id, kind,
-   priority, title })` registriert den Typ, aber ohne `guide: [{ id, order, title,
-   description }]` erscheint er nirgends in der Oberfläche.
-3. **`window.prompt`, `confirm` und `alert` gibt es in Electron nicht.** Der
-   Aufruf liefert still `null` — ein Knopf wirkt „tot", ohne Fehlermeldung.
-   Das Panel nutzt deshalb ein eigenes Modal (`askText`, `openConfirm`).
-4. **Fehler dürfen den Start nicht kippen.** Jeder Schritt in `apply()` sitzt in
-   eigenem `try/catch` und schreibt Fehler nach `/probe`. Ein defektes
-   Client-Plugin soll seinen Tab verlieren, nicht das Programm.
+1. **No property access on undeclared services.** `ctx.sidebarRightTabs` throws
+   `cannot get property "…" without inject` and thereby takes down the web boot —
+   the whole program no longer starts. Always read optional services via
+   `ctx.get('…')`, wait for late services via `ctx.inject(['…'], (child) => …)`.
+2. **A tab type needs an entry point.** `sidebarRightTabs.register({ id, kind,
+   priority, title })` registers the type, but without `guide: [{ id, order, title,
+   description }]` it does not appear anywhere in the interface.
+3. **`window.prompt`, `confirm` and `alert` do not exist in Electron.** The call
+   silently returns `null` — a button appears "dead", without an error message.
+   The panel therefore uses its own modal (`askText`, `openConfirm`).
+4. **Errors must not take down the start.** Every step in `apply()` sits in its
+   own `try/catch` and writes errors to `/probe`. A broken client plugin should
+   lose its tab, not the program.
 
-Der Tab-Body wird unter `sidebar.right.pane.tab` mit `key = Tab-ID` registriert,
-die Guide-Karte unter `sidebar.right.tab.guide.entry` mit demselben Schlüssel.
+The tab body is registered under `sidebar.right.pane.tab` with `key = tab ID`, the
+guide card under `sidebar.right.tab.guide.entry` with the same key.
 
-## Was das Plugin schreibt – und was nicht
+## What the plugin writes — and what it does not
 
-- **Schreibt** Tags/Notizen (Sidecar), Pin-/Archivstatus (Registry) und beim
-  Umbenennen genau ein `session/title`-Event über das Persistenz-Handle.
-  Zusätzlich Diagnosezeilen in `$DSH_HOME/session-manager-probe.log`.
-- **Löscht** nichts endgültig, solange du es nicht bestätigst: Eine Session
-  wandert samt Projektions-Cache nach `$DSH_HOME/session-trash/` und lässt sich
-  von dort zurückholen. Hält Harness die Session noch im Speicher, wird sie auf
-  Rückfrage vorher geschlossen (`sessions.drop`). Eine offene Runde blockiert
-  bewusst nicht mehr: Nach einem Abbruch bleibt `openTurnStartSeq` in der
-  Projektion oft stehen, ohne dass noch etwas läuft — der Zustand wird vor dem
-  Schließen ins Probelog geschrieben. „Endgültig" löscht den Papierkorb-Eintrag — und damit
-  die darin liegenden Dateien. „Vernichten" löscht sofort am Ort, ohne Umweg,
-  und prüft anschließend, dass der Pfad wirklich verschwunden ist.
-- **Schreibt nicht** in `.zstd`-Logs herum und fasst keine fremden Dateien an.
-- Umbenennen einer **offenen** Session läuft über `ctx.sessionTitle`; eine
-  **geschlossene** Session wird kurz exklusiv geöffnet (`open(id, 'write')`),
-  das Event angehängt, geflusht und wieder geschlossen. Ist die Session gerade
-  von einer anderen Instanz belegt, meldet die Oberfläche das statt zu warten.
+- **Writes** tags/notes (sidecar), pin/archive status (registry) and, when
+  renaming, exactly one `session/title` event via the persistence handle. In
+  addition, diagnostic lines to `$DSH_HOME/session-manager-probe.log`.
+- **Deletes** nothing permanently unless you confirm it: a session moves together
+  with its projection cache to `$DSH_HOME/session-trash/` and can be recovered
+  from there. If the harness still holds the session in memory, it is closed
+  beforehand after a confirmation (`sessions.drop`). An open turn deliberately no
+  longer blocks: after an abort, `openTurnStartSeq` often remains in the
+  projection without anything still running — the state is written to the probe
+  log before closing. "Endgültig" deletes the trash entry — and with it the files
+  contained in it. "Vernichten" deletes immediately in place, without the detour,
+  and then checks that the path has really disappeared.
+- **Does not write** into `.zstd` logs and does not touch foreign files.
+- Renaming an **open** session runs via `ctx.sessionTitle`; a **closed** session is
+  briefly opened exclusively (`open(id, 'write')`), the event appended, flushed and
+  closed again. If the session is currently held by another instance, the
+  interface reports this instead of waiting.
 
-## Installation
+## Applying changes
 
-Das Plugin liegt unter `~/.dsh/plugins/dsh-session-manager` und ist im Profil
-`desktop` eingetragen (`dependencies` + `dsh.profile.bundles`), mit einem
-Symlink in `~/.dsh/profiles/desktop/node_modules`.
+The plugin is located at `~/.dsh/plugins/dsh-session-manager` and is entered in the
+profile `desktop` (`dependencies` + `dsh.profile.bundles`), with a symlink in
+`~/.dsh/profiles/desktop/node_modules`.
 
-Nach Änderungen: Client-Teile (`lib/app/*`, `lib/client.js`) laden beim nächsten
-Öffnen des Panels neu; **Host-Änderungen** (`lib/index.js`, `lib/sessions.js`)
-brauchen einen Neustart von Harness. Ein `404` im Panel heißt fast immer: Host
-läuft noch mit altem Stand.
-
-```bash
-cp -a <quelle> ~/.dsh/plugins/dsh-session-manager
-```
-
-## Grenzen
-
-- **Kein Sprung an eine Position im Hauptfenster.** `uiWorkspace.openSession(id)`
-  kennt nur die Session; die Mechanik existiert intern (`loadThrough(seq)`), ist
-  aber nicht nach außen gereicht. Deshalb: Kontext im Treffer lesen statt springen.
-  Ein Upstream-Wunsch wäre `openSession(id, { seq })`.
-- **Rundenfilter sieht 400 Zeichen** pro Prompt/Antwort. Steckt ein Wort tiefer,
-  findet es erst die Suche in der rechten Leiste (voller Event-Text).
-- **Volltextsuche im Verlauf** liefert höchstens 200 Treffer und liest dafür das
-  ganze Log — bei sehr großen Sessions dauert der erste Aufruf einen Moment.
-- **Suche in der Leiste** prüft bis zu 60 Sessions, höchstens 8 Treffer pro
-  Session, 400 insgesamt. Mehrwortige Suchen verlangen, dass die Wörter direkt
-  hintereinander stehen.
-- Die Volltextsuche liest die Logs bei Bedarf; bei sehr großen Sessions kann sie
-  einige Sekunden brauchen und überspringt dann mit Hinweis.
-- Die Lese-Begrenzung des äußeren Jails (`dsh-jail.sh`) ist Sache des Starters,
-  nicht dieses Plugins.
-
-## Bekannte Stolperfalle: Cookie-Jar des Desktops
-
-Der Desktop-Client setzt pro Start eine adressgebundene `dsh-auth-*`-Cookie
-(Host + Port). Jeder Neustart auf einem neuen Port legt eine weitere an; nach
-vielen Starts scheitert der Welcome-Handshake mit
-`Web authentication failed` und der Start bricht ab.
-
-Bereinigen (Harness muss beendet sein):
+After changes: client parts (`lib/app/*`, `lib/client.js`) reload the next time the
+panel is opened; **host changes** (`lib/index.js`, `lib/sessions.js`) require a
+restart of the harness. A `404` in the panel almost always means: the host is
+still running with the old state.
 
 ```bash
-bash ../clean-auth-cookies.sh            # löscht + VACUUM, legt Sicherung an
-bash ../clean-auth-cookies.sh --dry-run  # nur zählen
+cp -a <source> ~/.dsh/plugins/dsh-session-manager
 ```
 
-Das Skript hat mit diesem Plugin nichts zu tun — es räumt nur die Cookie-DB des
-Desktops auf.
+## Limits
 
-## Prüfen
+- **No jump to a position in the main window (chat).** `uiWorkspace.openSession(id)`
+  only knows the session; the mechanics exist internally (`loadThrough(seq)`), but
+  are not exposed. Jumps therefore happen inside the plugin's own interface: in the
+  session manager (turn index, search) and in the reader window of the right
+  sidebar. An upstream wish would be `openSession(id, { seq })`.
+- **From a click handler inside the session view**, `openSession()` only takes
+  effect one tick later (`setTimeout(…, 0)`); from the panel it works directly.
+- **The turn filter sees 400 characters** per prompt/answer. If a word sits deeper,
+  the full-text search finds it (complete event text).
+- **Full-text search in the transcript (panel)** returns at most 200 hits and reads
+  the whole log for it — the first call takes a moment on very large sessions,
+  afterwards it is cached.
+- **Search in the sidebar** checks up to 60 sessions, at most **200 hits per
+  session and 1000 in total**. Multi-word searches require the words to be
+  directly adjacent.
+- **While a session is running**, new messages appear in the loaded transcript
+  only after reopening or after loading another page.
+
+## Known pitfall: cookie jar of the desktop
+
+The desktop client sets one address-bound `dsh-auth-*` cookie per start
+(host + port). Every restart on a new port adds another one; after many starts the
+welcome handshake fails with `Web authentication failed` and the start aborts.
+
+Cleaning up (the harness must be stopped):
 
 ```bash
-node test/smoke.mjs         # Host-Handler gegen echten Projektions-Cache
-node test/client-smoke.mjs  # Client-Bundle ohne Browser: Slots, Tab-Typ, Listener
-node test/apply-smoke.mjs   # Route wird registriert
-node test/delete-smoke.mjs  # Löschen auf einer Kopie im Temp-Home
+bash ../clean-auth-cookies.sh            # deletes + VACUUM, creates a backup
+bash ../clean-auth-cookies.sh --dry-run  # count only
 ```
 
-Die Tests fahren gegen echte Session-Artefakte, aber mit gefälschten
-Schreibdiensten; geschrieben wird nur in ein Temp-Verzeichnis.
+The script has nothing to do with this plugin — it only cleans up the cookie DB of
+the desktop.
+
+## Verification
+
+```bash
+node test/smoke.mjs         # host handlers against the real projection cache
+node test/client-smoke.mjs  # client bundle without a browser: slots, tab type, listeners
+node test/apply-smoke.mjs   # the route is registered
+node test/delete-smoke.mjs  # deletion on a copy in the temp home
+```
+
+The tests run against real session artifacts, but with faked write services; they
+write only into a temporary directory.
