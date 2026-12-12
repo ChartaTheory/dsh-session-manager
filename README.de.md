@@ -9,6 +9,21 @@ eigenes Panel: alle Sessions durchsuchen, filtern, taggen, umbenennen, pinnen,
 archivieren, lesen, exportieren. Zusätzlich liegt eine **Sitzungssuche** als Tab
 in der rechten Seitenleiste des Chatfensters.
 
+## Screenshots
+
+**Übersicht** — Sessionliste mit Filtern, Marken (PIN, OFFEN, KOMPR) und Papierkorb:
+
+![Übersicht des Sessions-Managers](docs/screenshots/overview.png)
+
+**Detailansicht** — Metadaten, Kontextlast, Verdichtung, Rundenverzeichnis und Suche im Verlauf:
+
+![Detailansicht](docs/screenshots/drawer.png)
+
+**Suche in der rechten Seitenleiste** — diese Session oder alle, mit Lesefenster:
+
+![Such-Tab](docs/screenshots/search.png)
+
+
 ## Voraussetzungen
 
 - **DeepSeek Harness** (dsh) mit Profil `desktop`; das Plugin besteht aus Host-

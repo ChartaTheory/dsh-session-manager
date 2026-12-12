@@ -9,6 +9,21 @@ panel: search, filter, tag, rename, pin, archive, read and export all sessions.
 In addition, a **session search** is available as a tab in the right sidebar of
 the chat window. The user interface is currently German.
 
+## Screenshots
+
+**Overview** — session list with filters, badges (PIN, OPEN, COMPACTED) and the trash:
+
+![Session manager overview](docs/screenshots/overview.png)
+
+**Detail view** — metadata, context usage, compaction, turn index and search in the transcript:
+
+![Detail view](docs/screenshots/drawer.png)
+
+**Search in the right sidebar** — search this session or all sessions, with a reading window:
+
+![Search tab](docs/screenshots/search.png)
+
+
 ## Prerequisites
 
 - **DeepSeek Harness** (dsh) with the profile `desktop`; the plugin consists of a
