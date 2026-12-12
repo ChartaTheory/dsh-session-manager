@@ -337,8 +337,6 @@ cp -a <quelle> ~/.dsh/plugins/dsh-session-manager
   direkt hintereinander stehen.
 - **Während eine Session läuft**, erscheinen neue Nachrichten im geladenen
   Verlauf erst beim erneuten Öffnen oder nach dem Nachladen einer Seite.
-- Die Lese-Begrenzung des äußeren Jails (`dsh-jail.sh`) ist Sache des Starters,
-  nicht dieses Plugins.
 
 ## Bekannte Stolperfalle: Cookie-Jar des Desktops
 
