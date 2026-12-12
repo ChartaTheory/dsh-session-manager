@@ -9,6 +9,10 @@ eigenes Panel: alle Sessions durchsuchen, filtern, taggen, umbenennen, pinnen,
 archivieren, lesen, exportieren. Zusätzlich liegt eine **Sitzungssuche** als Tab
 in der rechten Seitenleiste des Chatfensters.
 
+Die Oberfläche gibt es auf **Deutsch und Englisch**: Beim ersten Start entscheidet
+die Sprache des Browsers, umschalten lässt sie sich über `DE · EN` in der
+Werkzeugleiste. Die Wahl wird im Browser gespeichert.
+
 ## Screenshots
 
 **Übersicht** — Sessionliste mit Filtern, Marken (PIN, OFFEN, KOMPR) und Papierkorb:
@@ -233,6 +237,8 @@ Alles unter `/api/session-manager`:
 | Route | Zweck |
 |---|---|
 | `GET /app` | die Oberfläche (HTML/JS/CSS) |
+| `GET /i18n.js` | Übersetzungsmodul des Panels (ES-Modul) |
+| `GET /i18n.json` | dieselbe Tabelle als JSON, für den Such-Tab |
 | `GET /state` | Sessions, Projekte, Tags |
 | `GET /session?id=…` | verdichteter Verlauf (letzte 240 Nachrichten) |
 | `GET /transcript?id=…[&limit=240][&before=seq][&around=seq][&span=60]` | Verlauf seitenweise oder als Fenster um eine Stelle |

@@ -7,7 +7,9 @@ _Technical name: `dsh-session-manager` — client and host part of a harness plu
 Session management for DeepSeek Harness. An icon in the sidebar opens a separate
 panel: search, filter, tag, rename, pin, archive, read and export all sessions.
 In addition, a **session search** is available as a tab in the right sidebar of
-the chat window. The user interface is currently German.
+the chat window. The interface is available in **German and English**: the
+language is taken from the browser on first start and can be switched with the
+`DE · EN` button in the toolbar. The choice is stored per browser.
 
 ## Screenshots
 
@@ -237,6 +239,8 @@ Everything under `/api/session-manager`:
 | Route | Purpose |
 |---|---|
 | `GET /app` | the interface (HTML/JS/CSS) |
+| `GET /i18n.js` | the panel's translation module (ES module) |
+| `GET /i18n.json` | the same table as JSON, for the search tab |
 | `GET /state` | sessions, projects, tags |
 | `GET /session?id=…` | compacted transcript (last 240 messages) |
 | `GET /transcript?id=…[&limit=240][&before=seq][&around=seq][&span=60]` | transcript page by page or as a window around a position |

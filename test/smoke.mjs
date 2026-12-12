@@ -167,6 +167,18 @@ try {
   const css = await get('/app.css')
   assert.equal(css.status, 200)
 
+  const langFile = await get('/i18n.js')
+  assert.equal(langFile.status, 200)
+  assert.match(langFile.type, /javascript/)
+  assert.match(langFile.body, /export function t/)
+  const langJson = await get('/i18n.json')
+  assert.equal(langJson.status, 200)
+  const translations = JSON.parse(langJson.body)
+  assert.ok(Object.keys(translations).length > 100, 'Wörterbuch muss gefüllt sein')
+  assert.equal(translations['Sitzungen'], 'Sessions')
+  assert.match(app.body, /data-i18n="Sitzungen"/, 'statische Texte brauchen ein Merkmal')
+  assert.match(app.body, /id="lang-btn"/, 'Umschalter DE · EN fehlt')
+
   const state = await get('/state')
   assert.equal(state.status, 200)
   const parsed = JSON.parse(state.body)
@@ -285,7 +297,33 @@ try {
     bare.close()
   }
 
-  console.log('SMOKE OK —', parsed.sessions.length, 'Sessions,', detailBody.messages.length, 'Nachrichten im Detail')
+  // Sprachdatei: jeder benutzte Schlüssel muss existieren, Platzhalter müssen
+  // in beiden Sprachen gleich heißen — sonst bleibt eine Stelle deutsch oder
+  // verliert ihren Wert.
+  const { DE: dictionary, t: translate, setLang } = await import('../lib/app/i18n.js')
+  const sources = await Promise.all([
+    fs.readFile(new URL('../lib/app/app.js', import.meta.url), 'utf8'),
+    fs.readFile(new URL('../lib/client.js', import.meta.url), 'utf8'),
+    fs.readFile(new URL('../lib/app/index.html', import.meta.url), 'utf8'),
+  ])
+  const used = new Set()
+  for (const match of sources[0].matchAll(/\bt\(\s*'((?:[^'\\]|\\.)*)'/g)) used.add(match[1])
+  for (const match of sources[1].matchAll(/\bt\(\s*'((?:[^'\\]|\\.)*)'/g)) used.add(match[1])
+  for (const match of sources[2].matchAll(/data-i18n(?:-placeholder|-title|-aria-label)?="([^"]+)"/g)) used.add(match[1])
+  for (const key of used) assert.ok(key in dictionary, `kein Eintrag für: ${key}`)
+  const placeholders = (value) => [...value.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort().join(',')
+  for (const [de, en] of Object.entries(dictionary)) {
+    assert.equal(placeholders(en), placeholders(de), `Platzhalter weichen ab: ${de}`)
+  }
+  globalThis.localStorage = { getItem: () => 'en', setItem: () => {} }
+  setLang('en')
+  assert.equal(translate('Sitzungen'), 'Sessions')
+  assert.equal(translate('{n} Treffer', { n: 3 }), '3 hits')
+  setLang('de')
+  assert.equal(translate('Sitzungen'), 'Sitzungen')
+  assert.equal(translate('{n} Treffer', { n: 3 }), '3 Treffer')
+
+  console.log('SMOKE OK —', parsed.sessions.length, 'Sessions,', detailBody.messages.length, 'Nachrichten im Detail,', used.size, 'Sprachschlüssel geprüft')
 } finally {
   server.close()
   await fs.rm(temp, { recursive: true, force: true })

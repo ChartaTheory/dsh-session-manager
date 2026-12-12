@@ -1,6 +1,6 @@
 {
   "name": "dsh-session-manager",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Sitzungsverwaltung für DeepSeek Harness: Kontextlast, Verdichtungen, Rundenverzeichnis, lokale Volltextsuche, Lesefenster, Briefing, Export.",
   "type": "module",
   "main": "./lib/index.js",

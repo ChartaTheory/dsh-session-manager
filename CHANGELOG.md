@@ -1,5 +1,20 @@
 # Änderungen
 
+## 0.3.0 — 2026-12-12
+
+### Sprache
+- Oberfläche auf **Deutsch und Englisch**: `DE · EN` in der Werkzeugleiste,
+  Vorgabe aus der Browsersprache, Wahl unter `dsh.sessionManager.lang` gespeichert.
+- Über 250 Texte übersetzt, einschließlich Platzhaltern sowie Datums- und
+  Zahlenformat (`Intl` folgt der gewählten Sprache).
+- Panel und Such-Tab teilen sich die Sprache. Der Tab holt die Tabelle über
+  `GET /i18n.json` und zeichnet bei einem Sprachwechsel neu.
+- Statische Texte aus `index.html` laufen über `data-i18n`-Merkmale und werden
+  beim Umschalten erneut gesetzt.
+- Der Rauchtest prüft, dass jeder benutzte Schlüssel existiert und die
+  Platzhalter in beiden Sprachen gleich heißen.
+
+
 ## 0.2.0 — 2026-12-12
 
 ### Suche

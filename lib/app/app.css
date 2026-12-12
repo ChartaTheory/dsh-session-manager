@@ -1248,3 +1248,25 @@ button.load-older {
 .load-older:active {
   background: color-mix(in srgb, var(--accent) 28%, transparent);
 }
+
+/* Sprachumschalter: DE · EN, die aktive Sprache ist hervorgehoben. */
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .02em;
+}
+
+.lang-toggle span[data-lang] {
+  opacity: .45;
+}
+
+.lang-toggle span[data-lang].active {
+  opacity: 1;
+  font-weight: 600;
+}
+
+.lang-toggle .lang-sep {
+  opacity: .3;
+}

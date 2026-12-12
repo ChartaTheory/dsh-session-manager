@@ -4,6 +4,8 @@ import fs from 'node:fs'
 
 const url = new URL('../lib/client.js', import.meta.url)
 const code = fs.readFileSync(url, 'utf8')
+assert.match(code, /dsh\.sessionManager\.lang/u, 'Tab muss denselben Sprachschlüssel lesen')
+assert.match(code, /\/api\/session-manager\/i18n\.json/u, 'Tab muss die Übersetzungstabelle holen')
 
 let entry
 globalThis.fetch = () => Promise.reject(new Error('kein Netz im Test'))

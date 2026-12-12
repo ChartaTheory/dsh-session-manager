@@ -15,7 +15,7 @@
             <rect x="3" y="12" width="11" height="5" rx="1.5"></rect>
             <path d="M16.5 14.5h4.5"></path>
           </svg>
-          <span>Sitzungen</span>
+          <span data-i18n="Sitzungen">Sitzungen</span>
         </div>
 
         <div class="search">
@@ -23,40 +23,44 @@
             <circle cx="11" cy="11" r="7"></circle>
             <path d="m20 20-3.5-3.5"></path>
           </svg>
-          <input id="search" type="search" placeholder="Titel, Tag, Notiz, Projekt …" autocomplete="off" spellcheck="false" />
+          <input id="search" type="search" placeholder="Titel, Tag, Notiz, Projekt …" data-i18n-placeholder="Titel, Tag, Notiz, Projekt …" autocomplete="off" spellcheck="false" />
           <kbd>/</kbd>
         </div>
 
 
-        <label class="toggle" title="Auch im Inhalt der Sessions suchen (dauert länger)">
+        <label class="toggle" title="Auch im Inhalt der Sessions suchen (dauert länger)" data-i18n-title="Auch im Inhalt der Sessions suchen (dauert länger)">
           <input type="checkbox" id="deep" />
-          <span>Im Inhalt</span>
+          <span data-i18n="Im Inhalt">Im Inhalt</span>
         </label>
 
-        <select id="sort" title="Sortierung">
-          <option value="updated-desc">Neueste Aktivität</option>
-          <option value="updated-asc">Älteste Aktivität</option>
-          <option value="created-desc">Neu angelegt</option>
-          <option value="created-asc">Zuerst angelegt</option>
-          <option value="title-asc">Titel A–Z</option>
-          <option value="title-desc">Titel Z–A</option>
-          <option value="tokens-desc">Meiste Tokens</option>
-          <option value="size-desc">Größte Logs</option>
-          <option value="hits-desc">Treffer: meiste zuerst</option>
-          <option value="hits-asc">Treffer: wenigste zuerst</option>
+        <select id="sort" title="Sortierung" data-i18n-title="Sortierung">
+          <option value="updated-desc" data-i18n="Neueste Aktivität">Neueste Aktivität</option>
+          <option value="updated-asc" data-i18n="Älteste Aktivität">Älteste Aktivität</option>
+          <option value="created-desc" data-i18n="Neu angelegt">Neu angelegt</option>
+          <option value="created-asc" data-i18n="Zuerst angelegt">Zuerst angelegt</option>
+          <option value="title-asc" data-i18n="Titel A–Z">Titel A–Z</option>
+          <option value="title-desc" data-i18n="Titel Z–A">Titel Z–A</option>
+          <option value="tokens-desc" data-i18n="Meiste Tokens">Meiste Tokens</option>
+          <option value="size-desc" data-i18n="Größte Logs">Größte Logs</option>
+          <option value="hits-desc" data-i18n="Treffer: meiste zuerst">Treffer: meiste zuerst</option>
+          <option value="hits-asc" data-i18n="Treffer: wenigste zuerst">Treffer: wenigste zuerst</option>
         </select>
 
-        <button id="trash-btn" class="ghost" title="Papierkorb">
+        <button id="trash-btn" class="ghost" title="Papierkorb" data-i18n-title="Papierkorb">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 7h16"></path>
             <path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"></path>
             <path d="M6.5 7l.8 12.1A1.5 1.5 0 0 0 8.8 20.5h6.4a1.5 1.5 0 0 0 1.5-1.4L17.5 7"></path>
           </svg>
-          Papierkorb
+          <span data-i18n="Papierkorb">Papierkorb</span>
           <span id="trash-count" class="pill">0</span>
         </button>
 
-        <button id="refresh" class="icon-btn" title="Neu laden (F5)">
+        <button id="lang-btn" class="ghost lang-toggle" title="Sprache umschalten" data-i18n-title="Sprache umschalten">
+          <span data-lang="de">DE</span><span class="lang-sep">·</span><span data-lang="en">EN</span>
+        </button>
+
+        <button id="refresh" class="icon-btn" title="Neu laden (F5)" data-i18n-title="Neu laden (F5)">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20 11a8 8 0 1 0-2.3 5.7"></path>
             <path d="M20 4v7h-7"></path>
@@ -65,21 +69,21 @@
       </header>
 
       <div class="body">
-        <nav class="side" aria-label="Filter">
+        <nav class="side" aria-label="Filter" data-i18n-aria-label="Filter">
           <section class="facet">
-            <h2>Status</h2>
+            <h2 data-i18n="Status">Status</h2>
             <ul id="facets-status" class="facet-list"></ul>
           </section>
           <section class="facet">
-            <h2>Zeitraum</h2>
+            <h2 data-i18n="Zeitraum">Zeitraum</h2>
             <ul id="facets-range" class="facet-list"></ul>
           </section>
           <section class="facet">
-            <h2>Projekt</h2>
+            <h2 data-i18n="Projekt">Projekt</h2>
             <ul id="facets-workspace" class="facet-list"></ul>
           </section>
           <section class="facet">
-            <h2>Tags</h2>
+            <h2 data-i18n="Tags">Tags</h2>
             <ul id="facets-tag" class="facet-list"></ul>
           </section>
           <section class="facet summary" id="summary"></section>
@@ -89,20 +93,20 @@
           <div class="toolbar">
             <div id="count" class="count">lade …</div>
             <div class="spacer"></div>
-            <button id="cleanup-btn" class="ghost" title="Kandidaten zum Aussortieren finden">Aufräumen</button>
-            <button id="repair-btn" class="ghost" title="Verwaiste Anzeige-Einträge gelöschter Sessions entfernen">Anzeige reparieren</button>
-            <button id="select-visible" class="ghost">Sichtbare wählen</button>
-            <button id="clear-selection" class="ghost" hidden>Auswahl aufheben</button>
+            <button id="cleanup-btn" class="ghost" title="Kandidaten zum Aussortieren finden" data-i18n="Aufräumen" data-i18n-title="Kandidaten zum Aussortieren finden">Aufräumen</button>
+            <button id="repair-btn" class="ghost" title="Verwaiste Anzeige-Einträge gelöschter Sessions entfernen" data-i18n="Anzeige reparieren" data-i18n-title="Verwaiste Anzeige-Einträge gelöschter Sessions entfernen">Anzeige reparieren</button>
+            <button id="select-visible" class="ghost" data-i18n="Sichtbare wählen">Sichtbare wählen</button>
+            <button id="clear-selection" class="ghost" hidden data-i18n="Auswahl aufheben">Auswahl aufheben</button>
           </div>
 
           <div class="table" role="table">
             <div class="thead" role="row">
               <span class="col-check"></span>
-              <span class="col-title">Titel</span>
-              <span class="col-project">Projekt</span>
-              <span class="col-age">Aktivität</span>
-              <span class="col-tokens">Tokens</span>
-              <span class="col-turns">Runden</span>
+              <span class="col-title" data-i18n="Titel">Titel</span>
+              <span class="col-project" data-i18n="Projekt">Projekt</span>
+              <span class="col-age" data-i18n="Aktivität">Aktivität</span>
+              <span class="col-tokens" data-i18n="Tokens">Tokens</span>
+              <span class="col-turns" data-i18n="Runden">Runden</span>
             </div>
             <div id="rows" class="rows" role="rowgroup"></div>
             <div id="empty" class="empty" hidden></div>
@@ -112,36 +116,36 @@
 
       <div class="bulkbar" id="bulkbar" hidden>
         <strong id="bulk-count">0 gewählt</strong>
-        <button data-bulk="pin">Pinnen</button>
-        <button data-bulk="unpin">Lösen</button>
-        <button data-bulk="archive">Archivieren</button>
-        <button data-bulk="delete" class="danger">Löschen</button>
-        <button data-bulk="unarchive">Zurückholen</button>
+        <button data-bulk="pin" data-i18n="Pinnen">Pinnen</button>
+        <button data-bulk="unpin" data-i18n="Lösen">Lösen</button>
+        <button data-bulk="archive" data-i18n="Archivieren">Archivieren</button>
+        <button data-bulk="delete" class="danger" data-i18n="Löschen">Löschen</button>
+        <button data-bulk="unarchive" data-i18n="Zurückholen">Zurückholen</button>
         <span class="bulk-sep"></span>
-        <input id="bulk-tag" list="known-tags" placeholder="Tag + ↵" />
-        <button data-bulk="tag-add">Tag setzen</button>
-        <button data-bulk="tag-remove">Tag löschen</button>
+        <input id="bulk-tag" list="known-tags" placeholder="Tag + ↵" data-i18n-placeholder="Tag + ↵" />
+        <button data-bulk="tag-add" data-i18n="Tag setzen">Tag setzen</button>
+        <button data-bulk="tag-remove" data-i18n="Tag löschen">Tag löschen</button>
         <datalist id="known-tags"></datalist>
         <span class="spacer"></span>
-        <button data-bulk="clear" class="ghost">Schließen</button>
+        <button data-bulk="clear" class="ghost" data-i18n="Schließen">Schließen</button>
       </div>
 
-      <aside class="drawer" id="drawer" hidden aria-label="Details"></aside>
+      <aside class="drawer" id="drawer" hidden aria-label="Details" data-i18n-aria-label="Details"></aside>
 
-      <aside class="drawer" id="trash-drawer" hidden aria-label="Papierkorb">
+      <aside class="drawer" id="trash-drawer" hidden aria-label="Papierkorb" data-i18n-aria-label="Papierkorb">
         <div class="drawer-head">
-          <h1>Papierkorb</h1>
-          <div class="meta">Gelöschte Sessions bleiben hier, bis sie endgültig entfernt werden.</div>
-          <button class="icon-btn drawer-close" id="trash-close" title="Schließen">×</button>
+          <h1 data-i18n="Papierkorb">Papierkorb</h1>
+          <div class="meta" data-i18n="Gelöschte Sessions bleiben hier, bis sie endgültig entfernt werden.">Gelöschte Sessions bleiben hier, bis sie endgültig entfernt werden.</div>
+          <button class="icon-btn drawer-close" id="trash-close" title="Schließen" data-i18n-title="Schließen">×</button>
         </div>
         <div class="drawer-body" id="trash-list"></div>
       </aside>
 
-      <aside class="drawer" id="cleanup-drawer" hidden aria-label="Aufräumen">
+      <aside class="drawer" id="cleanup-drawer" hidden aria-label="Aufräumen" data-i18n-aria-label="Aufräumen">
         <div class="drawer-head">
-          <h1>Aufräumen</h1>
-          <div class="meta">Kandidaten zum Aussortieren — nichts wird gelöscht, bis du es bestätigst.</div>
-          <button class="icon-btn drawer-close" id="cleanup-close" title="Schließen">×</button>
+          <h1 data-i18n="Aufräumen">Aufräumen</h1>
+          <div class="meta" data-i18n="Kandidaten zum Aussortieren — nichts wird gelöscht, bis du es bestätigst.">Kandidaten zum Aussortieren — nichts wird gelöscht, bis du es bestätigst.</div>
+          <button class="icon-btn drawer-close" id="cleanup-close" title="Schließen" data-i18n-title="Schließen">×</button>
         </div>
         <div class="drawer-body">
           <div class="chips" id="cleanup-presets"></div>
@@ -149,8 +153,8 @@
           <div class="cleanup-summary" id="cleanup-summary"></div>
           <div id="cleanup-list"></div>
           <div class="cleanup-actions">
-            <button id="cleanup-all" class="ghost">Alle wählen</button>
-            <button id="cleanup-none" class="ghost">Keine</button>
+            <button id="cleanup-all" class="ghost" data-i18n="Alle wählen">Alle wählen</button>
+            <button id="cleanup-none" class="ghost" data-i18n="Keine">Keine</button>
             <span class="spacer"></span>
             <button id="cleanup-delete" class="danger">In den Papierkorb</button>
           </div>
@@ -166,7 +170,7 @@
             <input id="modal-input" autocomplete="off" spellcheck="false" />
           </label>
           <div class="modal-actions">
-            <button id="modal-cancel" class="ghost">Abbrechen</button>
+            <button id="modal-cancel" class="ghost" data-i18n="Abbrechen">Abbrechen</button>
             <button id="modal-ok" class="danger">Löschen</button>
           </div>
         </div>
