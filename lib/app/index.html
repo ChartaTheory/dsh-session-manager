@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sitzungen</title>
+    <link rel="stylesheet" href="/api/session-manager/app.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="5" rx="1.5"></rect>
+            <rect x="3" y="12" width="11" height="5" rx="1.5"></rect>
+            <path d="M16.5 14.5h4.5"></path>
+          </svg>
+          <span>Sitzungen</span>
+        </div>
+
+        <div class="search">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <input id="search" type="search" placeholder="Titel, Tag, Notiz, Projekt …" autocomplete="off" spellcheck="false" />
+          <kbd>/</kbd>
+        </div>
+
+
+        <label class="toggle" title="Auch im Inhalt der Sessions suchen (dauert länger)">
+          <input type="checkbox" id="deep" />
+          <span>Im Inhalt</span>
+        </label>
+
+        <select id="sort" title="Sortierung">
+          <option value="updated-desc">Neueste Aktivität</option>
+          <option value="updated-asc">Älteste Aktivität</option>
+          <option value="created-desc">Neu angelegt</option>
+          <option value="created-asc">Zuerst angelegt</option>
+          <option value="title-asc">Titel A–Z</option>
+          <option value="title-desc">Titel Z–A</option>
+          <option value="tokens-desc">Meiste Tokens</option>
+          <option value="size-desc">Größte Logs</option>
+          <option value="hits-desc">Treffer: meiste zuerst</option>
+          <option value="hits-asc">Treffer: wenigste zuerst</option>
+        </select>
+
+        <button id="trash-btn" class="ghost" title="Papierkorb">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 7h16"></path>
+            <path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"></path>
+            <path d="M6.5 7l.8 12.1A1.5 1.5 0 0 0 8.8 20.5h6.4a1.5 1.5 0 0 0 1.5-1.4L17.5 7"></path>
+          </svg>
+          Papierkorb
+          <span id="trash-count" class="pill">0</span>
+        </button>
+
+        <button id="refresh" class="icon-btn" title="Neu laden (F5)">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 11a8 8 0 1 0-2.3 5.7"></path>
+            <path d="M20 4v7h-7"></path>
+          </svg>
+        </button>
+      </header>
+
+      <div class="body">
+        <nav class="side" aria-label="Filter">
+          <section class="facet">
+            <h2>Status</h2>
+            <ul id="facets-status" class="facet-list"></ul>
+          </section>
+          <section class="facet">
+            <h2>Zeitraum</h2>
+            <ul id="facets-range" class="facet-list"></ul>
+          </section>
+          <section class="facet">
+            <h2>Projekt</h2>
+            <ul id="facets-workspace" class="facet-list"></ul>
+          </section>
+          <section class="facet">
+            <h2>Tags</h2>
+            <ul id="facets-tag" class="facet-list"></ul>
+          </section>
+          <section class="facet summary" id="summary"></section>
+        </nav>
+
+        <main class="main">
+          <div class="toolbar">
+            <div id="count" class="count">lade …</div>
+            <div class="spacer"></div>
+            <button id="cleanup-btn" class="ghost" title="Kandidaten zum Aussortieren finden">Aufräumen</button>
+            <button id="repair-btn" class="ghost" title="Verwaiste Anzeige-Einträge gelöschter Sessions entfernen">Anzeige reparieren</button>
+            <button id="select-visible" class="ghost">Sichtbare wählen</button>
+            <button id="clear-selection" class="ghost" hidden>Auswahl aufheben</button>
+          </div>
+
+          <div class="table" role="table">
+            <div class="thead" role="row">
+              <span class="col-check"></span>
+              <span class="col-title">Titel</span>
+              <span class="col-project">Projekt</span>
+              <span class="col-age">Aktivität</span>
+              <span class="col-tokens">Tokens</span>
+              <span class="col-turns">Runden</span>
+            </div>
+            <div id="rows" class="rows" role="rowgroup"></div>
+            <div id="empty" class="empty" hidden></div>
+          </div>
+        </main>
+      </div>
+
+      <div class="bulkbar" id="bulkbar" hidden>
+        <strong id="bulk-count">0 gewählt</strong>
+        <button data-bulk="pin">Pinnen</button>
+        <button data-bulk="unpin">Lösen</button>
+        <button data-bulk="archive">Archivieren</button>
+        <button data-bulk="delete" class="danger">Löschen</button>
+        <button data-bulk="unarchive">Zurückholen</button>
+        <span class="bulk-sep"></span>
+        <input id="bulk-tag" list="known-tags" placeholder="Tag + ↵" />
+        <button data-bulk="tag-add">Tag setzen</button>
+        <button data-bulk="tag-remove">Tag löschen</button>
+        <datalist id="known-tags"></datalist>
+        <span class="spacer"></span>
+        <button data-bulk="clear" class="ghost">Schließen</button>
+      </div>
+
+      <aside class="drawer" id="drawer" hidden aria-label="Details"></aside>
+
+      <aside class="drawer" id="trash-drawer" hidden aria-label="Papierkorb">
+        <div class="drawer-head">
+          <h1>Papierkorb</h1>
+          <div class="meta">Gelöschte Sessions bleiben hier, bis sie endgültig entfernt werden.</div>
+          <button class="icon-btn drawer-close" id="trash-close" title="Schließen">×</button>
+        </div>
+        <div class="drawer-body" id="trash-list"></div>
+      </aside>
+
+      <aside class="drawer" id="cleanup-drawer" hidden aria-label="Aufräumen">
+        <div class="drawer-head">
+          <h1>Aufräumen</h1>
+          <div class="meta">Kandidaten zum Aussortieren — nichts wird gelöscht, bis du es bestätigst.</div>
+          <button class="icon-btn drawer-close" id="cleanup-close" title="Schließen">×</button>
+        </div>
+        <div class="drawer-body">
+          <div class="chips" id="cleanup-presets"></div>
+          <div class="cleanup-controls" id="cleanup-controls"></div>
+          <div class="cleanup-summary" id="cleanup-summary"></div>
+          <div id="cleanup-list"></div>
+          <div class="cleanup-actions">
+            <button id="cleanup-all" class="ghost">Alle wählen</button>
+            <button id="cleanup-none" class="ghost">Keine</button>
+            <span class="spacer"></span>
+            <button id="cleanup-delete" class="danger">In den Papierkorb</button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="modal" id="modal" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+          <h2 id="modal-title"></h2>
+          <p id="modal-text"></p>
+          <label class="modal-typing" id="modal-typing" hidden>
+            <span id="modal-typing-text"></span>
+            <input id="modal-input" autocomplete="off" spellcheck="false" />
+          </label>
+          <div class="modal-actions">
+            <button id="modal-cancel" class="ghost">Abbrechen</button>
+            <button id="modal-ok" class="danger">Löschen</button>
+          </div>
+        </div>
+      </div>
+      <div class="toasts" id="toasts" aria-live="polite"></div>
+    </div>
+    <script type="module" src="/api/session-manager/app.js"></script>
+  </body>
+</html>

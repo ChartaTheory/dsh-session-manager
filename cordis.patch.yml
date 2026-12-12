@@ -1,0 +1,7 @@
+# dsh-session-manager — Bundle-Patch.
+#
+# Eine Zeile: der Host-Teil registriert die Routen unter /api/session-manager,
+# der Client-Teil meldet ein Icon in der Seitenleiste und ein Hauptpanel an.
+- insert:
+    - id: session-manager
+      name: dsh-session-manager

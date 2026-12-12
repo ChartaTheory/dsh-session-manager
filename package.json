@@ -1,0 +1,56 @@
+{
+  "name": "dsh-session-manager",
+  "version": "0.2.0",
+  "description": "Sitzungsverwaltung für DeepSeek Harness: Kontextlast, Verdichtungen, Rundenverzeichnis, lokale Volltextsuche, Lesefenster, Briefing, Export.",
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [],
+      "platform": "web"
+    }
+  },
+  "files": [
+    "lib",
+    "test",
+    "cordis.patch.yml",
+    "README.md",
+    "README.en.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "session",
+    "search",
+    "full-text-search",
+    "session-manager",
+    "archive"
+  ],
+  "license": "MIT",
+  "scripts": {
+    "test": "node test/smoke.mjs && node test/client-smoke.mjs && node test/apply-smoke.mjs && node test/delete-smoke.mjs",
+    "test:smoke": "node test/smoke.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "author": "ChartaTheory",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ChartaTheory/dsh-session-manager.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ChartaTheory/dsh-session-manager/issues"
+  },
+  "homepage": "https://github.com/ChartaTheory/dsh-session-manager#readme"
+}
