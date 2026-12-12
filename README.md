@@ -348,12 +348,17 @@ welcome handshake fails with `Web authentication failed` and the start aborts.
 Cleaning up (the harness must be stopped):
 
 ```bash
-bash ../clean-auth-cookies.sh            # deletes + VACUUM, creates a backup
-bash ../clean-auth-cookies.sh --dry-run  # count only
+# 1. Back up the database first — Chromium must not be running.
+cp -a "$HOME/.config/@deepseek-ai/dsh-desktop/Cookies" \
+      "$HOME/.config/@deepseek-ai/dsh-desktop/Cookies.bak-$(date +%Y%m%d-%H%M%S)"
+
+# 2. Remove only the stale address-bound cookies of the desktop.
+sqlite3 "$HOME/.config/@deepseek-ai/dsh-desktop/Cookies" \
+  "DELETE FROM cookies WHERE host_key='127.0.0.1' AND name LIKE 'dsh-auth-%'; VACUUM;"
 ```
 
-The script has nothing to do with this plugin — it only cleans up the cookie DB of
-the desktop.
+This is environment maintenance, not part of the plugin, and no cleanup script
+ships with it. `sqlite3` must be installed.
 
 ## Verification
 

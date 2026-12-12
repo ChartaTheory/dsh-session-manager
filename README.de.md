@@ -350,12 +350,17 @@ vielen Starts scheitert der Welcome-Handshake mit
 Bereinigen (Harness muss beendet sein):
 
 ```bash
-bash ../clean-auth-cookies.sh            # löscht + VACUUM, legt Sicherung an
-bash ../clean-auth-cookies.sh --dry-run  # nur zählen
+# 1. Erst sichern — Chromium darf dabei nicht laufen.
+cp -a "$HOME/.config/@deepseek-ai/dsh-desktop/Cookies" \
+      "$HOME/.config/@deepseek-ai/dsh-desktop/Cookies.bak-$(date +%Y%m%d-%H%M%S)"
+
+# 2. Nur die veralteten adressgebundenen Cookies des Desktops entfernen.
+sqlite3 "$HOME/.config/@deepseek-ai/dsh-desktop/Cookies" \
+  "DELETE FROM cookies WHERE host_key='127.0.0.1' AND name LIKE 'dsh-auth-%'; VACUUM;"
 ```
 
-Das Skript hat mit diesem Plugin nichts zu tun — es räumt nur die Cookie-DB des
-Desktops auf.
+Das ist Umgebungspflege, nicht Teil des Plugins; ein Aufräumskript wird nicht
+mitgeliefert. `sqlite3` muss installiert sein.
 
 ## Prüfen
 
